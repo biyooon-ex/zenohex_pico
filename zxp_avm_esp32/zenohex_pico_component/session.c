@@ -632,3 +632,10 @@ term zxp_session_get(Context *ctx, int argc, term argv[])
 
   return zxp_make_tuple2(ctx, OK_ATOM, replies);
 }
+
+term zxp_session_declare_subscriber(Context *ctx, int argc, term argv[])
+{
+  (void) argc;
+  (void) argv;
+  return zxp_raise(ctx, "session_declare_subscriber/4 is not supportable on AtomVM because it lacks enif_send");
+}
