@@ -9,3 +9,4 @@ extern term zxp_session_open(Context *ctx, int argc, term argv[]);
 extern term zxp_session_close(Context *ctx, int argc, term argv[]);
 extern term zxp_session_put(Context *ctx, int argc, term argv[]);
 extern term zxp_session_get(Context *ctx, int argc, term argv[]);
+extern term zxp_session_declare_subscriber(Context *ctx, int argc, term argv[]);

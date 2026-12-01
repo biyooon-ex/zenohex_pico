@@ -62,6 +62,11 @@ static const struct Nif session_get_nif = {
     .nif_ptr = zxp_session_get,
 };
 
+static const struct Nif session_declare_subscriber_nif = {
+    .base.type = NIFFunctionType,
+    .nif_ptr = zxp_session_declare_subscriber,
+};
+
 static const struct Nif test_raise_nif = {
     .base.type = NIFFunctionType,
     .nif_ptr = zxp_test_raise,
@@ -104,6 +109,11 @@ const struct Nif *zenohex_pico_get_nif(const char *nifname)
       strcmp("Elixir.ZenohexPico.Nif:session_get/4", nifname) == 0)
   {
     return &session_get_nif;
+  }
+  if (strcmp("zenohex_pico_nif:session_declare_subscriber/4", nifname) == 0 ||
+      strcmp("Elixir.ZenohexPico.Nif:session_declare_subscriber/4", nifname) == 0)
+  {
+    return &session_declare_subscriber_nif;
   }
   if (strcmp("zenohex_pico_nif:test_raise/0", nifname) == 0 ||
       strcmp("Elixir.ZenohexPico.Nif:test_raise/0", nifname) == 0)

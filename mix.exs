@@ -6,7 +6,7 @@ defmodule ZenohexPico.MixProject do
   def project do
     [
       app: :zenohex_pico,
-      version: "0.1.0-alpha.4",
+      version: "0.1.0-alpha.5",
       description: "A thin Elixir wrapper around zenoh-pico, implemented using C.",
       package: package(),
       elixir: "~> 1.18",
@@ -32,7 +32,6 @@ defmodule ZenohexPico.MixProject do
         "lib",
         "mix",
         "mix.exs",
-        "zxp_avm_esp32/**/*.{c,h,txt,sh,md}",
         "zxp_unix/*.{c,h}",
         "zxp_unix/Makefile"
       ],
@@ -57,14 +56,15 @@ defmodule ZenohexPico.MixProject do
     port = fn ->
       case :os.type() do
         {:unix, :linux} -> "/dev/ttyACM0"
-        {:unix, :darwin} -> "/dev/cu.usbmodem2101"
+        {:unix, :darwin} -> "/dev/cu.usbmodem101"
       end
     end
 
     [
       deps:
         [
-          {:exatomvm, github: "atomvm/exatomvm", only: :dev, runtime: false, override: true},
+          {:exatomvm,
+           github: "atomvm/exatomvm", only: [:dev, :test], runtime: false, override: true},
           {:atomvm, "~> 0.7.0-beta.0", optional: true, runtime: false},
           {:pythonx, "~> 0.4.0"}
         ] ++ common_deps(),

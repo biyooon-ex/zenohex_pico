@@ -3,6 +3,7 @@ defmodule ZenohexPico.VersionMatchTest do
 
   @mise_path "mise.toml"
   @ci_path ".github/workflows/ci.yaml"
+  @publish_path ".github/workflows/publish2hex.yaml"
   @readme_path "README.md"
   @esp_idf_cmake_path "zxp_avm_esp32/zenoh_pico_component/CMakeLists.txt"
   @esp_idf_readme_path "zxp_avm_esp32/zenoh_pico_component/README.md"
@@ -16,6 +17,17 @@ defmodule ZenohexPico.VersionMatchTest do
 
     assert version(mise, ~r/^erlang = "([\d.]+)"$/m) ==
              version(ci, ~r/^\s*-?\s*otp_version:\s*([\d.]+)$/m)
+  end
+
+  test "mise and publish2hex use identical Elixir and Erlang versions" do
+    mise = File.read!(@mise_path)
+    publish = File.read!(@publish_path)
+
+    assert version(mise, ~r/^elixir = "([^-]+)-otp-\d+"$/m) ==
+             version(publish, ~r/^\s*elixir-version:\s*([\d.]+)$/m)
+
+    assert version(mise, ~r/^erlang = "([\d.]+)"$/m) ==
+             version(publish, ~r/^\s*otp-version:\s*([\d.]+)$/m)
   end
 
   test "zenoh-pico versions in documentation and clone instructions match the Mix task" do
