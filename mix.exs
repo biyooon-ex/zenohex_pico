@@ -32,7 +32,6 @@ defmodule ZenohexPico.MixProject do
         "lib",
         "mix",
         "mix.exs",
-        "zxp_avm_esp32/**/*.{c,h,txt,sh,md}",
         "zxp_unix/*.{c,h}",
         "zxp_unix/Makefile"
       ],
