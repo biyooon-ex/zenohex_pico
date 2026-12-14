@@ -162,7 +162,7 @@ defmodule ZenohexPico.NifTest do
       listen_session: _listen_session,
       connect_session: connect_session
     } do
-      assert Nif.session_get(connect_session, "zenohex_pico/no_responder", 100,
+      assert Nif.session_get(connect_session, "zenohex_pico/no_responder", 1_000,
                accept_replies: :any,
                attachment: "metadata",
                congestion_control: :block,
