@@ -10,7 +10,7 @@ defmodule ZenohexPicoTest do
 
     assert :ok = ZenohexPico.put("zenohex_pico/public_api", "payload", config: connect_config)
 
-    assert {:error, :timeout} =
+    assert {:ok, []} =
              ZenohexPico.get("zenohex_pico/no_responder", 100, config: connect_config)
   end
 

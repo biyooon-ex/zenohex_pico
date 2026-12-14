@@ -566,7 +566,9 @@ term zxp_session_get(Context *ctx, int argc, term argv[])
       RAISE_ERROR(OUT_OF_MEMORY_ATOM);
     }
 
-    if (context->reply_count == 0)
+    // A finalized query returns its replies even when there are none. Only a query that is still
+    // running when the deadline expires, and has no replies, returns {:error, :timeout}.
+    if (context->reply_count == 0 && !context->is_z_get_complete)
     {
       pthread_mutex_unlock(&context->mutex);
       zxp_session_get_context_release(context);
