@@ -10,8 +10,8 @@ defmodule ZenohexPicoTest do
 
     assert :ok = ZenohexPico.put("zenohex_pico/public_api", "payload", config: connect_config)
 
-    assert {:error, :timeout} =
-             ZenohexPico.get("zenohex_pico/no_responder", 100, config: connect_config)
+    assert {:ok, []} =
+             ZenohexPico.get("zenohex_pico/no_responder", 1_000, config: connect_config)
   end
 
   test "top-level put and get return a scouting error with default configuration" do

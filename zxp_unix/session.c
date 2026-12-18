@@ -530,6 +530,7 @@ ERL_NIF_TERM zxp_session_get(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[]
   }
 
   ERL_NIF_TERM replies;
+  bool is_z_get_complete;
   pthread_mutex_lock(&context->mutex);
   {
     while (!context->is_z_get_complete)
@@ -582,6 +583,7 @@ ERL_NIF_TERM zxp_session_get(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[]
     }
 
     replies = enif_make_copy(env, context->replies);
+    is_z_get_complete = context->is_z_get_complete;
   }
   pthread_mutex_unlock(&context->mutex);
   zxp_session_get_context_release(context);
@@ -592,7 +594,9 @@ ERL_NIF_TERM zxp_session_get(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[]
     return zxp_raise(env, __FILE__, __LINE__, "enif_get_list_length/3 failed");
   }
 
-  if (reply_count == 0)
+  // A finalized query returns its replies even when there are none. Only a query that is still
+  // running when the deadline expires, and has no replies, returns {:error, :timeout}.
+  if (reply_count == 0 && !is_z_get_complete)
   {
     return enif_make_tuple2(env, error_atom, timeout_atom);
   }

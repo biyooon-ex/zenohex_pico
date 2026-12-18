@@ -144,12 +144,12 @@ defmodule ZenohexPico.NifTest do
       end
     end
 
-    test "session_get/4 returns timeout when there are no queryables", %{
+    test "session_get/4 returns an empty list when the query finishes with no replies", %{
       listen_session: _listen_session,
       connect_session: connect_session
     } do
-      assert Nif.session_get(connect_session, "zenohex_pico/no_responder", 100) ==
-               {:error, :timeout}
+      # With no queryables, zenoh-pico finalizes the query without waiting for the timeout.
+      assert Nif.session_get(connect_session, "zenohex_pico/no_responder", 1_000) == {:ok, []}
     end
 
     test "session_get/4 rejects a zero timeout", %{connect_session: connect_session} do
@@ -162,7 +162,7 @@ defmodule ZenohexPico.NifTest do
       listen_session: _listen_session,
       connect_session: connect_session
     } do
-      assert Nif.session_get(connect_session, "zenohex_pico/no_responder", 100,
+      assert Nif.session_get(connect_session, "zenohex_pico/no_responder", 1_000,
                accept_replies: :any,
                attachment: "metadata",
                congestion_control: :block,
@@ -172,7 +172,7 @@ defmodule ZenohexPico.NifTest do
                payload: "query payload",
                priority: :data_high,
                target: :all
-             ) == {:error, :timeout}
+             ) == {:ok, []}
     end
 
     test "session_get/4 rejects invalid options", %{
