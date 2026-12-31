@@ -12,7 +12,7 @@ The following instructions have been tested using an M5Stack Core S3.
 cd /path/to/repos
 git clone https://github.com/biyooon-ex/zenohex_pico.git
 cd zenohex_pico
-git checkout v0.1.0-alpha.4
+# To reproduce a release, check out its tag here before building.
 export MIX_TARGET=avm_esp32
 mix deps.get
 mix compile.zenoh_pico # this step prepares zenoh-pico sources
@@ -62,6 +62,8 @@ Other ESP32 targets may also work by changing `set-target`, but we have not test
 If you try another target, please share your results in an issue.
 
 In `idf.py menuconfig`, enable `LWIP_IPV6` and set `ESP_MAIN_TASK_STACK_SIZE` to `8192`.
+For a clean ESP32-S3 build, the release workflow applies these settings from
+[`sdkconfig.defaults.esp32s3`](https://github.com/biyooon-ex/zenohex_pico/blob/main/zxp_avm_esp32/sdkconfig.defaults.esp32s3).
 
 Then let's build,
 
@@ -137,21 +139,39 @@ MIX_ENV=test mix flash
 
 ## Release
 
-### Publish to Hex
+### Test the ESP32-S3 ZIP before publishing
+
+Each pull request runs [Build AtomVM and publish to Hex](https://github.com/biyooon-ex/zenohex_pico/actions/workflows/release-automation.yaml).
+To build a branch or tag on demand, select **Run workflow** on that page.
+Both paths build and verify the ZIP without attaching it to a release or publishing to Hex.
+
+Download the ZIP from **Artifacts** on the workflow run summary. Extract it and
+follow the included README to flash the device. Use the matching `avm_deps`
+from the ZIP when testing your application. CI checks the flash images,
+`flash_args` and AVM libraries. The [device test](#test) still requires hardware.
+
+### Publish a release
+
+1. Merge the version change in `mix.exs` after checking the PR build.
+2. [Create a GitHub release](https://github.com/biyooon-ex/zenohex_pico/releases/new) from the merged commit.
+   Use a tag matching `v<version>` (for example, `v0.1.0` for `0.1.0`) and select **Publish release**.
+3. Check the workflow run. It checks the tag, rebuilds the ZIP from the tagged
+   commit, attaches it to the release, then publishes the package and docs to
+   Hex using the `HEX_API_KEY` secret. Publishing a pre-release also triggers this workflow.
+
+The release must allow assets to be attached after publication. If the build
+or upload fails, Hex publishing is skipped. Check the failed step and use
+**Re-run failed jobs** to retry a transient failure. If Hex accepted the
+package but the docs failed, retry only the docs with `mix hex.publish docs`
+from the tagged checkout.
+
+### Build the ZIP locally
+
+After building AtomVM for the device, run the packaging script from its build directory.
 
 ```sh
-mix hex.publish
-```
-
-### Make release artifact zip
-
-1. Create artifact zip.
-
-```
 cd /path/to/AtomVM/src/platforms/esp32/build
-cp /path/to/zenohex_pico/zxp_avm_esp32/zenohex_pico_atomvm_artifact.sh .
-# this script creates zip file under the same directory
-./zenohex_pico_atomvm_artifact.sh
+/path/to/zenohex_pico/zxp_avm_esp32/zenohex_pico_atomvm_artifact.sh
 ```
 
-2. Upload the ZIP file to the [GitHub release](https://github.com/biyooon-ex/zenohex_pico/releases) corresponding to the ZenohexPico version.
+The ZIP is written to the current directory.
