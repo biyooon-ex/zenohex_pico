@@ -154,8 +154,12 @@ from the ZIP when testing your application. CI checks the flash images,
 
 ### Publish a release
 
-1. Update the version in `mix.exs` and the `~>` dependency example in `README.md`
-   in the same PR. Check the PR build before merging.
+ZenohexPico and zenoh-pico have independent version numbers.
+
+1. Update the ZenohexPico version in `mix.exs`. For stable releases, use the same
+   version after `~>` in the `README.md` dependency example. For pre-releases,
+   the example may keep pointing to the latest stable version.
+   Check the PR build before merging.
 2. [Create a GitHub release](https://github.com/biyooon-ex/zenohex_pico/releases/new) from the merged commit.
    Use a tag matching `v<version>` (for example, `v0.1.0` for `0.1.0`) and select **Publish release**.
 3. Check [Automated Release](https://github.com/biyooon-ex/zenohex_pico/actions/workflows/release-automation.yaml).
