@@ -141,9 +141,11 @@ MIX_ENV=test mix flash
 
 ### Test the ESP32-S3 ZIP before publishing
 
-Each pull request runs [Build AtomVM and publish to Hex](https://github.com/biyooon-ex/zenohex_pico/actions/workflows/release-automation.yaml).
-To build a branch or tag on demand, select **Run workflow** on that page.
-Both paths build and verify the ZIP without attaching it to a release or publishing to Hex.
+[Build AtomVM](https://github.com/biyooon-ex/zenohex_pico/actions/workflows/build-atomvm.yaml)
+runs on pull requests that change the build or release workflow, `mix.exs`,
+`mix/tasks/compile.zenoh_pico.exs` or files under `zxp_avm_esp32/` other than
+Markdown. To build a branch or tag on demand, select **Run workflow** on that page.
+Pull requests and manual builds only produce the firmware ZIP.
 
 Download the ZIP from **Artifacts** on the workflow run summary. Extract it and
 follow the included README to flash the device. Use the matching `avm_deps`
@@ -155,9 +157,11 @@ from the ZIP when testing your application. CI checks the flash images,
 1. Merge the version change in `mix.exs` after checking the PR build.
 2. [Create a GitHub release](https://github.com/biyooon-ex/zenohex_pico/releases/new) from the merged commit.
    Use a tag matching `v<version>` (for example, `v0.1.0` for `0.1.0`) and select **Publish release**.
-3. Check the workflow run. It checks the tag, rebuilds the ZIP from the tagged
-   commit, attaches it to the release, then publishes the package and docs to
-   Hex using the `HEX_API_KEY` secret. Publishing a pre-release also triggers this workflow.
+3. Check [Automated Release](https://github.com/biyooon-ex/zenohex_pico/actions/workflows/release-automation.yaml).
+   It checks the tag against `mix.exs` and calls **Build AtomVM** on the tagged commit.
+   Once the verified ZIP is attached to the release, the workflow publishes the
+   package and docs to Hex using the `HEX_API_KEY` secret.
+   Publishing a pre-release also triggers this workflow.
 
 The release must allow assets to be attached after publication. If the build
 or upload fails, Hex publishing is skipped. Check the failed step and use

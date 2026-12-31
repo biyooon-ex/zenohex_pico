@@ -1,8 +1,6 @@
-name: Build AtomVM and publish to Hex
+name: Automated Release
 
 on:
-  pull_request:
-  workflow_dispatch:
   release:
     types: [published]
 
@@ -10,11 +8,9 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    name: Build ESP32-S3 firmware
+  check-tag:
+    name: Check release tag
     runs-on: ubuntu-24.04
-    outputs:
-      zip: ${{ steps.package.outputs.zip }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -24,10 +20,8 @@ jobs:
         with: &beam
           otp-version: 29.1.2
           elixir-version: 1.20.5
-          rebar3-version: 3.28.1
 
       - name: Check release tag against mix.exs
-        if: github.event_name == 'release'
         run: |
           version=$(mix run --no-start --no-compile --no-deps-check -e 'IO.puts(Mix.Project.config()[:version])')
           if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
@@ -35,69 +29,12 @@ jobs:
             exit 1
           fi
 
-      - name: Prepare zenoh-pico
-        env:
-          MIX_TARGET: avm_esp32
-          ZENOHEX_PICO_AUTO_GIT_CLONE: "true"
-        run: mix compile.zenoh_pico
-
-      - uses: actions/checkout@v7
-        with:
-          repository: atomvm/AtomVM
-          ref: v0.7.0-beta.0
-          path: AtomVM
-          persist-credentials: false
-
-      - name: Build AtomVM libraries and boot image on the host
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y gperf libmbedtls-dev zlib1g-dev
-          cmake -S AtomVM -B AtomVM/build
-          cmake --build AtomVM/build --parallel 2 --target atomvmlib esp32boot
-
-      - name: Build and package AtomVM with the ZenohexPico NIF
-        run: |
-          docker run --rm -v "$GITHUB_WORKSPACE:/work" \
-            -w /work/AtomVM/src/platforms/esp32 \
-            -e IDF_GIT_SAFE_DIR=/work/AtomVM:/work/zenoh-pico \
-            espressif/idf:v5.5.5 bash -ec '
-              components=/work/zxp_avm_esp32
-              idf.py -DIDF_TARGET=esp32s3 \
-                -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;$components/sdkconfig.defaults.esp32s3" \
-                -DEXTRA_COMPONENT_DIRS="$components/zenoh_pico_component;$components/zenohex_pico_component" build
-              cd build
-              "$components/zenohex_pico_atomvm_artifact.sh"
-            '
-
-      - name: Verify the flash bundle
-        id: package
-        working-directory: AtomVM/src/platforms/esp32/build
-        run: |
-          grep -Fx 'CONFIG_LWIP_IPV6=y' ../sdkconfig
-          grep -Fx 'CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192' ../sdkconfig
-          set -- zenohex_pico_atomvm_esp32s3_artifact_*.zip
-          test "$#" -eq 1
-          unzip -q "$1" -d "$RUNNER_TEMP/bundle"
-          cd "$RUNNER_TEMP/bundle/${1%.zip}"
-          for image in bootloader.bin partition-table.bin atomvm-esp32.bin esp32boot.avm; do
-            test -s "$image"
-            awk -v image="$image" '$1 ~ /^0x/ && $2 == image { found = 1 } END { exit !found }' flash_args
-          done
-          for lib in atomvmlib eavmlib estdlib exavmlib; do
-            test -s "avm_deps/$lib.avm"
-          done
-          echo "zip=$1" >> "$GITHUB_OUTPUT"
-
-      - name: Save the flashable ZIP
-        uses: actions/upload-artifact@v7
-        with:
-          path: AtomVM/src/platforms/esp32/build/${{ steps.package.outputs.zip }}
-          archive: false
-          if-no-files-found: error
+  build:
+    needs: check-tag
+    uses: ./.github/workflows/build-atomvm.yaml
 
   attach:
     name: Attach ZIP to GitHub Release
-    if: github.event_name == 'release'
     needs: build
     runs-on: ubuntu-24.04
     permissions:
@@ -115,7 +52,6 @@ jobs:
         run: gh release upload "$GITHUB_REF_NAME" "$ZIP" --repo "$GITHUB_REPOSITORY"
 
   publish2hex:
-    if: github.event_name == 'release'
     needs: attach
     runs-on: ubuntu-24.04
     steps:
