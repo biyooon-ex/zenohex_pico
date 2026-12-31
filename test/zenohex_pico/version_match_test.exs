@@ -10,6 +10,13 @@ defmodule ZenohexPico.VersionMatchTest do
   @esp_idf_cmake_path "zxp_avm_esp32/zenoh_pico_component/CMakeLists.txt"
   @esp_idf_readme_path "zxp_avm_esp32/zenoh_pico_component/README.md"
 
+  test "the README dependency example uses the project version" do
+    project_version = Keyword.fetch!(Mix.Project.config(), :version)
+    requirement = version("README.md", ~r/^\s*\{:zenohex_pico,\s*"([^"]+)"/m)
+
+    assert requirement == "~> #{project_version}"
+  end
+
   test "the CI matrix includes the Erlang/Elixir pair from mise" do
     pair = ~r/^\s*-\s+otp_version:\s*([\d.]+)\s+elixir_version:\s*([\d.]+)$/m
     pairs = Regex.scan(pair, File.read!(@ci_path), capture: :all_but_first)
