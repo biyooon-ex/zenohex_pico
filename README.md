@@ -57,7 +57,7 @@ Add the following dependency to `mix.exs` in your Elixir AtomVM project using
 [ExAtomVM](https://github.com/atomvm/exatomvm):
 
 ```elixir
-{:zenohex_pico, "~> 0.1.0"},
+{:zenohex_pico, "~> 0.1.0-alpha.5"},
 ```
 
 From the project root, set `MIX_TARGET` to `avm_esp32` and fetch the dependencies:
